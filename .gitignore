@@ -1,0 +1,38 @@
+# ─── Dependencies ───
+node_modules/
+package-lock.json
+
+# ─── Environment / Secrets ───
+.env
+.env.*
+!.env.example
+
+# ─── Runtime Output ───
+screenshots/
+logs/
+*.log
+npm-debug.log*
+
+# ─── OS Files ───
+.DS_Store
+Thumbs.db
+Desktop.ini
+._*
+
+# ─── IDE / Editor ───
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+.classpath
+
+# ─── Build / Misc ───
+dist/
+build/
+coverage/
+*.tgz
+.cache/
+tmp/
