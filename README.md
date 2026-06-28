@@ -7,104 +7,128 @@ sdk: docker
 app_port: 7860
 ---
 
-# 🤖 AI Browser Automation Agent
+# 🤖 Alethia — AI Browser Automation Agent
 
-An AI-powered browser automation agent that **genuinely sees** web pages through annotated screenshots, makes autonomous decisions, and self-corrects when things go wrong. Watch it work in real-time through a sleek web dashboard.
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License">
+  <img src="https://img.shields.io/badge/node-%3E%3D18.0.0-green.svg" alt="Node Version">
+  <img src="https://img.shields.io/badge/Playwright-%3E%3D1.52.0-2e8b57.svg" alt="Playwright">
+  <img src="https://img.shields.io/badge/Socket.io-v4.8.0-black.svg" alt="Socket.io">
+  <img src="https://img.shields.io/badge/Groq-Supported-orange.svg" alt="Groq API">
+  <img src="https://img.shields.io/badge/OpenAI-Supported-brightgreen.svg" alt="OpenAI API">
+</p>
 
-> **Inspired by [browser-use.com](https://browser-use.com/)** — built from scratch as a learning project.
+An advanced, vision-first browser automation agent that **genuinely sees** web pages through annotated screenshots, makes autonomous navigation & interaction decisions, and self-corrects when things go wrong. Watch it operate in real-time through a sleek, responsive, and modern dark-themed web dashboard.
+
+
+---
 
 ## ✨ Key Features
 
-| Feature | Description |
-|---------|-------------|
-| **Vision-Based** | Agent sees numbered bounding boxes on screenshots — decisions are based on visual understanding, not DOM selectors |
-| **Self-Correcting** | After each action, verifies it worked. If not, retries with contextual feedback |
-| **Real-Time Dashboard** | Watch the agent work live — screenshots, action log, AI reasoning, all streamed via WebSocket |
-| **Any Task** | Type any natural language task — "go to X and do Y" — the AI figures out how |
-| **Multi-Provider** | Supports Groq (free) and OpenAI out of the box |
+| Feature | Description | Technical Details |
+| :--- | :--- | :--- |
+| **👁️ Vision-Based** | Operates like a human. It looks at visual layouts instead of relying on fragile CSS/XPath selectors. | Uses Set-of-Marks (SoM) bounding boxes drawn dynamically on viewport screenshots. |
+| **🔄 Self-Correcting** | Verifies actions immediately. If it misses a click or fails to type, it diagnoses why and retries. | Double-checks DOM values & viewport updates, feeding execution errors back into the LLM context. |
+| **⚡ Real-Time Dashboard** | Monitor execution live. Observe reasoning steps, target actions, and current browser screens. | Streamed instantly over WebSockets via Socket.IO. Supports clean/vision toggles. |
+| **🌐 Dynamic & Open-Ended** | Handles arbitrary pages, prompts, cookies, popups, and nested interfaces. | Frame-aware DOM analysis that works inside nested `<iframe>` structures. |
+| **🤖 Multi-Provider** | Choose your backend engine based on cost, speed, or quality needs. | Native support for Groq (Llama-3-Vision/free) and OpenAI (GPT-4o). |
 
-## 🚀 Quick Start
-
-```bash
-# 1. Clone and install
-git clone <repo-url>
-cd ai-browser-agent
-npm install
-
-# 2. Configure
-cp .env.example .env
-# Edit .env and add your Groq API key (free at https://console.groq.com/)
-
-# 3. Run
-npm start
-
-# 4. Open dashboard
-# → http://localhost:3000
-```
+---
 
 ## 🖥️ How It Works
 
 ```
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐     ┌──────────────┐
-│  Screenshot  │────▶│   Annotate   │────▶│  LLM Vision │────▶│   Execute    │
-│  (Playwright)│     │  (bounding   │     │  (Groq/GPT) │     │  (click/type)│
-│              │     │   boxes)     │     │             │     │              │
-└─────────────┘     └──────────────┘     └─────────────┘     └──────┬───────┘
-       ▲                                                            │
-       │                    ┌──────────────┐                        │
-       └────────────────────│   Verify &   │◀───────────────────────┘
-                            │ Self-Correct │
-                            └──────────────┘
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│  Screenshot  │────▶│   Annotate   │────▶│  LLM Vision  │────▶│   Execute    │
+│ (Playwright) │     │ (Set-of-Marks│     │ (Groq / GPT) │     │ (Click/Type/ │
+│              │     │  overlays)   │     │              │     │  Scroll)     │
+└──────────────┘     └──────────────┘     └──────────────┘     └──────┬───────┘
+       ▲                                                              │
+       │                     ┌──────────────┐                         │
+       └─────────────────────│   Verify &   │◀────────────────────────┘
+                             │ Self-Correct │
+                             └──────────────┘
 ```
 
-1. **Screenshot** — Captures the current browser viewport
-2. **Annotate** — Extracts interactive elements, draws numbered bounding boxes on the screenshot
-3. **LLM Vision** — Sends annotated screenshot to AI, which picks an element by number
-4. **Execute** — Clicks/types/scrolls based on the AI's decision
-5. **Verify** — Checks if the action worked (e.g., did the text actually appear in the field?)
-6. **Self-Correct** — If verification fails, retries with feedback: "Element [3] is still empty, try again"
+1. **Capture**: Playwright takes a snapshot of the current browser viewport.
+2. **Annotate**: The DOM element extractor identifies interactive elements (buttons, inputs, links) and overlays numbered colored boxes.
+3. **Reason**: The LLM receives the annotated screenshot along with target tasks and history, deciding which number to interact with next.
+4. **Interact**: The agent maps the selected number back to absolute coordinates and executes the native click, type, or scroll.
+5. **Verify & Adapt**: The agent inspects if the state transitioned properly (e.g. text entered, page navigated). If not, it self-corrects on the next iteration.
 
-## 🏗️ Architecture
+---
+
+## 🚀 Quick Start
+
+### 1. Installation
+Clone the repository and install dependencies:
+```bash
+git clone https://github.com/sergiocipher/Alethia.git
+cd alethia
+npm install
+```
+
+### 2. Configure Environment
+Create a `.env` file based on `.env.example` and supply your API credentials:
+```bash
+cp .env.example .env
+```
+Open `.env` and fill in your keys:
+```env
+LLM_PROVIDER=groq # or 'openai'
+GROQ_API_KEY=gsk_your_groq_key_here
+OPENAI_API_KEY=sk-proj-your_openai_key_here
+```
+
+### 3. Start the Server
+Run the local Express server and dashboard:
+```bash
+npm start
+```
+*For active development with auto-reloading:*
+```bash
+npm run dev
+```
+
+### 4. Watch it Run!
+Open your browser and navigate to:
+**[http://localhost:3000](http://localhost:3000)**
+
+---
+
+## 🏗️ Project Architecture
 
 ```
-ai-browser-agent/
-├── server.js              ← Express + Socket.IO entry point
+alethia/
+├── server.js              # Express + Socket.IO server & API entry point
+├── package.json           # Node project manifest & script commands
+├── ARCHITECTURE.md        # Comprehensive technical details on SoM & loops
 ├── src/
-│   ├── agent.js           ← Agent loop with self-correction
-│   ├── browser.js         ← Playwright wrapper (iframe-aware)
-│   ├── annotator.js       ← Bounding box annotation via JS injection
-│   ├── llm.js             ← Provider-agnostic LLM client
-│   └── logger.js          ← Logging with real-time Socket.IO emission
-├── public/
-│   ├── index.html         ← Dashboard HTML
-│   ├── styles.css         ← Dark glassmorphism theme
-│   └── app.js             ← Socket.IO client + UI logic
-└── screenshots/           ← Auto-saved screenshots
+│   ├── agent.js           # Autonomous decision & self-correction loop
+│   ├── browser.js         # Playwright wrapper (headless settings, viewport, iframe support)
+│   ├── annotator.js       # Dynamic Set-of-Marks overlay engine
+│   ├── llm.js             # API wrapper interface for Groq & OpenAI
+│   └── logger.js          # Event log coordinator emitting logs directly to Socket.IO
+└── public/
+    ├── index.html         # Sleek glassmorphic dashboard HTML
+    ├── styles.css         # Modern dark-mode dashboard aesthetics
+    └── app.js             # Dashboard socket client and interactive UI logic
 ```
 
-## ⚙️ Configuration
+---
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `LLM_PROVIDER` | `groq` | LLM provider: `groq` or `openai` |
-| `GROQ_API_KEY` | — | Groq API key (free at console.groq.com) |
-| `OPENAI_API_KEY` | — | OpenAI API key (optional) |
-| `LLM_MODEL` | auto | Model name (auto-selected if empty) |
-| `HEADLESS` | `false` | Run browser in headless mode |
-| `MAX_STEPS` | `20` | Maximum agent steps per task |
-| `PORT` | `3000` | Dashboard server port |
 
-## 🧠 Why This Can't Be Replaced by Playwright Selectors
+## 🧠 Why Vision-First Matters
 
-The AI agent makes **genuinely visual decisions**:
-- It sees the page as a human would — through annotated screenshots
-- It interprets layout, context, and visual cues to decide what to click
-- It handles unexpected page states, popups, and layout variations
-- It self-corrects when actions don't produce the expected result
+Traditional web automation depends on rigid selectors: `page.click('button#submit-form')`. This approach is fragile and breaks on minor layout changes. 
 
-A Playwright script would need explicit selectors for every element. This agent adapts to **any page** it's never seen before.
+Alethia operates visually:
+* **Human-like Understanding**: Decisions are made based on elements' visual prominence, positioning, and relative location.
+* **Layout Agnostic**: Works seamlessly across unexpected modals, popups, cookie walls, and site design updates.
+* **Zero Initial Setup**: Navigate to a site you've never analyzed before; the agent will infer how to interact immediately.
+
+---
 
 ## 📝 License
 
-MIT
-# Alethia
+Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
