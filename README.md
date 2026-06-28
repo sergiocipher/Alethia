@@ -1,12 +1,3 @@
----
-title: Alethia - AI Browser Automation
-emoji: 🤖
-colorFrom: indigo
-colorTo: purple
-sdk: docker
-app_port: 7860
----
-
 # 🤖 Alethia — AI Browser Automation Agent
 
 <p align="center">
